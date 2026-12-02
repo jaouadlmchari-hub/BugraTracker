@@ -412,6 +412,7 @@ namespace BugTracker.Application.Services
             _unitOfWork.Sprints.Delete(sprint);
 
             // Audit : SprintDeleted
+            // il faut que tout les fonctinalite de cette fonction est pour ujdi j' hd jr  
             await _auditService.LogAsync(new CreateAuditLogDto(
                 UserId: _currentUserService.UserId,
                 UserEmail: _currentUserService.Email ?? string.Empty,
@@ -428,6 +429,7 @@ namespace BugTracker.Application.Services
             _logger.LogInformation(
                 "Sprint {SprintId} deleted successfully.",
                 sprintId);
+
         }
     }
 }
