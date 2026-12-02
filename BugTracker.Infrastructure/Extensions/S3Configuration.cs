@@ -10,37 +10,50 @@ namespace BugTracker.Infrastructure.Extensions;
 
 public static class S3Configuration
 {
-    public static IServiceCollection AddS3Storage(
-        this IServiceCollection services,
-        IConfiguration configuration)
+    public static IServiceCollection AddS3Storage(this IServiceCollection services,IConfiguration configuration)
     {
-        // 1. Charger la section S3 dans S3Settings
         services.Configure<S3Settings>(
             configuration.GetSection("S3"));
 
-        // 2. Enregistrer le client S3
+        // Client interne : opérations de stockage
         services.AddSingleton<IAmazonS3>(sp =>
         {
             var settings = sp
                 .GetRequiredService<IOptions<S3Settings>>()
                 .Value;
 
-            var s3Config = new AmazonS3Config
-            {
-                ServiceURL = settings.ServiceUrl,
-                ForcePathStyle = true,
-                AuthenticationRegion = settings.Region
-            };
-
-            return new AmazonS3Client(
-                settings.AccessKey,
-                settings.SecretKey,
-                s3Config);
+            return CreateS3Client(settings, settings.ServiceUrl);
         });
 
-        // 3. Enregistrer notre abstraction de stockage
+        // Client public : génération des URLs présignées
+        services.AddKeyedSingleton<IAmazonS3>("PresignedUrl", (sp, key) =>
+        {
+            var settings = sp
+                .GetRequiredService<IOptions<S3Settings>>()
+                .Value;
+
+            return CreateS3Client(settings, settings.PublicServiceUrl);
+        });
+
         services.AddScoped<IFileStorageService, S3FileStorageService>();
 
         return services;
+    }
+
+    private static IAmazonS3 CreateS3Client(
+        S3Settings settings,
+        string serviceUrl)
+    {
+        var s3Config = new AmazonS3Config
+        {
+            ServiceURL = serviceUrl,
+            ForcePathStyle = true,
+            AuthenticationRegion = settings.Region
+        };
+
+        return new AmazonS3Client(
+            settings.AccessKey,
+            settings.SecretKey,
+            s3Config);
     }
 }

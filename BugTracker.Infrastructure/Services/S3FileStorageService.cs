@@ -4,17 +4,25 @@ using BugTracker.Application.Interfaces.Services;
 using BugTracker.Infrastructure.Configurations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BugTracker.Infrastructure.Services;
 
 public class S3FileStorageService : IFileStorageService
 {
     private readonly IAmazonS3 _s3Client;
+    private readonly IAmazonS3 _presignedUrlClient;
+
     private readonly string _bucketName;
 
-    public S3FileStorageService(IAmazonS3 s3Client, IOptions<S3Settings> options)
+    public S3FileStorageService(
+        IAmazonS3 s3Client,
+        [FromKeyedServices("PresignedUrl")] IAmazonS3 presignedUrlClient, 
+        IOptions<S3Settings> options)
     {
         _s3Client = s3Client;
+
+        _presignedUrlClient = presignedUrlClient;
 
         _bucketName = options.Value.BucketName;
     }
@@ -42,7 +50,7 @@ public class S3FileStorageService : IFileStorageService
             Protocol = Protocol.HTTP
         };
 
-        var url = _s3Client.GetPreSignedURL(request);
+        var url = _presignedUrlClient.GetPreSignedURL(request);
 
         return Task.FromResult(url);
     }
