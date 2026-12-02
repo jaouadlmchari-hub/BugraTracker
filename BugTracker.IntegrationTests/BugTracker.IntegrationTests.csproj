@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <Folder Include="Issues\" />
+    <Folder Include="Validators\Projects\" />
   </ItemGroup>
 
 </Project>
