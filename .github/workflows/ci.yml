@@ -1,0 +1,46 @@
+
+name: BugTracker CI
+
+# Déclenchement automatique
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Permissions minimales
+permissions:
+  contents: read
+
+jobs:
+
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # 1. Récupérer le code depuis GitHub
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # 2. Installer .NET 8 SDK
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      # 3. Restaurer les dépendances NuGet
+      - name: Restore dependencies
+        run: dotnet restore ./BugTracker.API/BugTracker.API.csproj
+
+      # 4. Compiler l'API
+      - name: Build API
+        run: dotnet build ./BugTracker.API/BugTracker.API.csproj --configuration Release --no-restore
+
+      # 5. Exécuter les tests unitaires
+      - name: Run Unit Tests
+        run: dotnet test ./BugTracker.UnitTests/BugTracker.UnitTests.csproj --configuration Release
+
+      # 6. Construire l'image Docker
+      - name: Build Docker Image
+        run: docker build -t bugtracker-api:ci .
