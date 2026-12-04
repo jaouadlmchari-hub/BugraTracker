@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
+  build-test-publish:
     name: Build, Test and Publish
     runs-on: ubuntu-latest
 
@@ -17,48 +17,196 @@ jobs:
       contents: read
       packages: write
 
+    # ==========================================
+    # SERVICES DE TEST
+    # ==========================================
+
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: "BugTracker_CI_Sql_2026!"
+        ports:
+          - 1433:1433
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    # ==========================================
+    # CONFIGURATION DE TEST
+    # ==========================================
+
     env:
-      REGISTRY: ghcr.io
-      IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/bugtracker-api
+      ASPNETCORE_ENVIRONMENT: Testing
+
+      ConnectionStrings__DefaultConnection: "Server=localhost,1433;Database=BugTrackerTestDb;User Id=sa;Password=BugTracker_CI_Sql_2026!;TrustServerCertificate=True;Encrypt=False"
+
+      Redis__Configuration: "localhost:6379"
+
+      S3__ServiceUrl: "http://localhost:9000"
+      S3__PublicServiceUrl: "http://localhost:9000"
+      S3__AccessKey: "minioadmin"
+      S3__SecretKey: "BugTracker_CI_MinIO_2026!"
+      S3__BucketName: "bugtracker"
+      S3__Region: "us-east-1"
+
+      Jwt__SecretKey: "BugTracker_CI_JWT_Only_For_Tests_2026_Strong_Key!"
 
     steps:
-      # 1. Récupérer le code
+      # ==========================================
+      # 1. CHECKOUT AND .NET
+      # ==========================================
+
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      # 2. Installer .NET 8
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
 
-      # 3. Restaurer les dépendances
-      - name: Restore dependencies
+      # ==========================================
+      # 2. RESTORE
+      # ==========================================
+
+      - name: Restore API
         run: dotnet restore ./BugTracker.API/BugTracker.API.csproj
 
-      # 4. Compiler l'API
+      - name: Restore Unit Tests
+        run: dotnet restore ./BugTracker.UnitTests/BugTracker.UnitTests.csproj
+
+      - name: Restore Integration Tests
+        run: dotnet restore ./BugTracker.IntegrationTests/BugTracker.IntegrationTests.csproj
+
+      # ==========================================
+      # 3. BUILD
+      # ==========================================
+
       - name: Build API
         run: dotnet build ./BugTracker.API/BugTracker.API.csproj --configuration Release --no-restore
 
-      # 5. Exécuter les tests unitaires
-      - name: Run Unit Tests
-        run: dotnet test ./BugTracker.UnitTests/BugTracker.UnitTests.csproj --configuration Release
+      # ==========================================
+      # 4. UNIT TESTS
+      # ==========================================
 
-      # 6. Préparer Docker Buildx
+      - name: Run Unit Tests
+        run: dotnet test ./BugTracker.UnitTests/BugTracker.UnitTests.csproj --configuration Release --no-restore
+
+      # ==========================================
+      # 5. WAIT FOR SQL SERVER
+      # ==========================================
+
+      - name: Wait for SQL Server
+        env:
+          SQLSERVER_CONTAINER_ID: ${{ job.services.sqlserver.id }}
+          SQL_SA_PASSWORD: "BugTracker_CI_Sql_2026!"
+        run: |
+          echo "Waiting for SQL Server..."
+
+          for i in {1..60}; do
+            if docker exec "$SQLSERVER_CONTAINER_ID" \
+              /opt/mssql-tools18/bin/sqlcmd \
+              -S localhost \
+              -U sa \
+              -P "$SQL_SA_PASSWORD" \
+              -C \
+              -b \
+              -Q "SET NOCOUNT ON; SELECT 1" \
+              >/dev/null 2>&1; then
+
+              echo "SQL Server is ready!"
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          docker logs "$SQLSERVER_CONTAINER_ID"
+          echo "SQL Server failed to become ready."
+          exit 1
+
+      # ==========================================
+      # 6. START MINIO
+      # ==========================================
+
+      - name: Start MinIO
+        run: |
+          docker run -d \
+            --name bugtracker-ci-minio \
+            -p 9000:9000 \
+            -e MINIO_ROOT_USER="${S3__AccessKey}" \
+            -e MINIO_ROOT_PASSWORD="${S3__SecretKey}" \
+            minio/minio server /data --console-address ":9001"
+
+      # ==========================================
+      # 7. WAIT FOR MINIO
+      # ==========================================
+
+      - name: Wait for MinIO
+        run: |
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:9000/minio/health/ready >/dev/null; then
+              echo "MinIO is ready."
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          docker logs bugtracker-ci-minio
+          echo "MinIO did not become ready."
+          exit 1
+
+      # ==========================================
+      # 8. CREATE TEST BUCKET
+      # ==========================================
+
+      - name: Create MinIO test bucket
+        run: |
+          docker run --rm --network host \
+            -e AWS_ACCESS_KEY_ID="${S3__AccessKey}" \
+            -e AWS_SECRET_ACCESS_KEY="${S3__SecretKey}" \
+            -e AWS_DEFAULT_REGION="${S3__Region}" \
+            public.ecr.aws/aws-cli/aws-cli \
+            --endpoint-url http://127.0.0.1:9000 \
+            s3 mb s3://bugtracker
+
+      # ==========================================
+      # 9. INTEGRATION TESTS
+      # ==========================================
+
+      - name: Run Integration Tests
+        run: dotnet test ./BugTracker.IntegrationTests/BugTracker.IntegrationTests.csproj --configuration Release --no-restore
+
+      # ==========================================
+      # 10. DOCKER BUILD
+      # ==========================================
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      # 7. Générer les tags de l'image
       - name: Docker metadata
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.IMAGE_NAME }}
+          images: ghcr.io/${{ github.repository_owner }}/bugtracker-api
           tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=latest,enable=${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
             type=sha
 
-      # 8. Se connecter à GHCR uniquement sur push vers main
+      # ==========================================
+      # 11. LOGIN TO GHCR
+      # ==========================================
+
       - name: Login to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/login-action@v4
@@ -67,7 +215,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # 9. Construire l'image et la publier sur main
+      # ==========================================
+      # 12. BUILD AND PUBLISH IMAGE
+      # ==========================================
+
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v7
         with:
