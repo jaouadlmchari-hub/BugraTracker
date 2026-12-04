@@ -145,7 +145,8 @@ jobs:
             -p 9000:9000 \
             -e MINIO_ROOT_USER="${S3__AccessKey}" \
             -e MINIO_ROOT_PASSWORD="${S3__SecretKey}" \
-            minio/minio server /data --console-address ":9001"
+            docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z \
+            server /data --console-address ":9001"
 
       # ==========================================
       # 7. WAIT FOR MINIO
