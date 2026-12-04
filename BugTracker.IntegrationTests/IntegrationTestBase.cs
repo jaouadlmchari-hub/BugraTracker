@@ -82,9 +82,15 @@ namespace BugTracker.IntegrationTests
                 Password = password
             };
 
+
             var response = await Client.PostAsJsonAsync("/api/auth/login", loginDto);
 
-            response.EnsureSuccessStatusCode();
+            var responseContent = await response.Content.ReadAsStringAsync();
+
+            Assert.True(
+                response.IsSuccessStatusCode,
+                $"Login failed: {(int)response.StatusCode} - {responseContent}"
+            );
 
             var authResponse = await response.Content.ReadFromJsonAsync<AuthResponseDto>();
 

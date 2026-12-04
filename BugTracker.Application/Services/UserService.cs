@@ -333,6 +333,8 @@ namespace BugTracker.Application.Services
 
             await _unitOfWork.Users.AddAsync(user);
 
+            await _unitOfWork.SaveChangesAsync();
+
             //  Audit : UserCreated (10)
             await _auditService.LogAsync(new CreateAuditLogDto(
                 UserId: user.Id,
@@ -342,8 +344,6 @@ namespace BugTracker.Application.Services
                 EntityId: user.Id.ToString(),
                 Details: $"Création administrative de l'utilisateur '{user.Username}' avec le rôle {user.SystemRole}"
             ));
-
-            await _unitOfWork.SaveChangesAsync();
 
             _logger.LogInformation(
                 "Admin successfully created user {UserId} with role {SystemRole}",
