@@ -48,6 +48,8 @@ jobs:
     env:
       ASPNETCORE_ENVIRONMENT: Testing
 
+      PerformanceTesting__DisableRateLimiting: "true"
+
       ConnectionStrings__DefaultConnection: "Server=localhost,1433;Database=BugTrackerTestDb;User Id=sa;Password=BugTracker_CI_Sql_2026!;TrustServerCertificate=True;Encrypt=False"
 
       Redis__Configuration: "localhost:6379"
