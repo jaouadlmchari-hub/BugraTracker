@@ -16,6 +16,22 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
+        var connectionString = builder.Configuration["CONNECTIONSTRINGS__DEFAULTCONNECTION"];
+        var jwtSecret = builder.Configuration["JWT_SECRET"];
+        var minioAccessKey = builder.Configuration["MINIO_ACCESS_KEY"];
+        var minioSecretKey = builder.Configuration["MINIO_SECRET_KEY"];
+
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
+
+        if (!string.IsNullOrWhiteSpace(jwtSecret))
+            builder.Configuration["Jwt:SecretKey"] = jwtSecret;
+
+        if (!string.IsNullOrWhiteSpace(minioAccessKey))
+            builder.Configuration["S3:AccessKey"] = minioAccessKey;
+
+        if (!string.IsNullOrWhiteSpace(minioSecretKey))
+            builder.Configuration["S3:SecretKey"] = minioSecretKey;
         // Serilog
         Log.Logger = new LoggerConfiguration()
             .ReadFrom.Configuration(builder.Configuration)
