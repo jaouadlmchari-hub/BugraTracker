@@ -16,6 +16,8 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
+        builder.Services.AddHttpClient();
+
         var connectionString = builder.Configuration["CONNECTIONSTRINGS__DEFAULTCONNECTION"];
         var jwtSecret = builder.Configuration["JWT_SECRET"];
         var minioAccessKey = builder.Configuration["MINIO_ACCESS_KEY"];
@@ -133,6 +135,15 @@ public class Program
         app.UseBugTrackerHealthChecks();
 
         app.MapControllers();
+
+
+
+        app.MapGet("/debug/outbound-ip", async (HttpClient httpClient) =>
+        {
+            var ip = await httpClient.GetStringAsync("https://api.ipify.org");
+            return Results.Ok(new { outboundIp = ip });
+        });
+
 
         await app.RunAsync();
     }
