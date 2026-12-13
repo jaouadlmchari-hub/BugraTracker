@@ -12,8 +12,28 @@ public static class S3Configuration
 {
     public static IServiceCollection AddS3Storage(this IServiceCollection services,IConfiguration configuration)
     {
-        services.Configure<S3Settings>(
-            configuration.GetSection("S3"));
+        services.Configure<S3Settings>(configuration.GetSection("S3"));
+
+        services.PostConfigure<S3Settings>(settings =>
+        {
+            settings.ServiceUrl =
+                configuration["S3_SERVICEURL"] ?? settings.ServiceUrl;
+
+            settings.PublicServiceUrl =
+                configuration["S3_PUBLICSERVICEURL"] ?? settings.PublicServiceUrl;
+
+            settings.AccessKey =
+                configuration["S3_ACCESSKEY"] ?? settings.AccessKey;
+
+            settings.SecretKey =
+                configuration["S3_SECRETKEY"] ?? settings.SecretKey;
+
+            settings.BucketName =
+                configuration["S3_BUCKETNAME"] ?? settings.BucketName;
+
+            settings.Region =
+                configuration["S3_REGION"] ?? settings.Region;
+        });
 
         // Client interne : opérations de stockage
         services.AddSingleton<IAmazonS3>(sp =>
