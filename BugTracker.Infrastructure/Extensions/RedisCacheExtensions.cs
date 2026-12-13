@@ -15,6 +15,10 @@ public static class RedisCacheExtensions
             ?? configuration["Redis:Configuration"]
             ?? "localhost:6379";
 
+        Console.WriteLine(
+    $"[Redis] Source: {(configuration["REDIS_CONNECTION"] != null ? "REDIS_CONNECTION" : "appsettings.json")}");
+        Console.WriteLine($"[Redis] Host: {connectionString.Split(':')[0]}");
+
         services.AddStackExchangeRedisCache(options =>
         {
             options.Configuration = connectionString;
