@@ -23,17 +23,10 @@ public static class HealthChecksExtensions
 
         // Redis connection
         var redisConnection =
-            configuration.GetConnectionString("Redis");
-
-        if (string.IsNullOrWhiteSpace(redisConnection))
-        {
-            redisConnection = configuration["Redis:Configuration"];
-        }
-
-        if (string.IsNullOrWhiteSpace(redisConnection))
-        {
-            redisConnection = "localhost:6379";
-        }
+            configuration["REDIS_CONNECTION"]
+            ?? configuration.GetConnectionString("Redis")
+            ?? configuration["Redis:Configuration"]
+            ?? "localhost:6379";
 
         services.AddHealthChecks()
 
