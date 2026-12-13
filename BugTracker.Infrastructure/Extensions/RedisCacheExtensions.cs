@@ -9,7 +9,9 @@ public static class RedisCacheExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Redis")
+        var connectionString =
+            configuration["REDIS_CONNECTION"]
+            ?? configuration.GetConnectionString("Redis")
             ?? configuration["Redis:Configuration"]
             ?? "localhost:6379";
 
