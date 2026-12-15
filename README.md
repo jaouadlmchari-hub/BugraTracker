@@ -923,11 +923,11 @@ participant DB as SQL Server
     C->>API: Request + Bearer AccessToken
     API->>API: Valider JWT + policies
     API-->>C: 200 / 401 / 403
-
+```
 Show login, credential verification, access-token issuance, the client's Bearer-token request, JWT validation for protected endpoints, and the refresh-token flow. Include logout/revocation only according to the behavior implemented by the API.
 
 ### 6. CI pipeline â€” GitHub Actions
-
+```mermaid
 flowchart LR
 Push[Push / PR] --> Build[Build]
 Build --> Unit[Unit Tests]
@@ -937,6 +937,7 @@ Docker --> GHCR[Push image GHCR]
 GHCR --> Deploy[Deploy manuel<br/>Back4app]
 ```
 Show the workflow from a Git push through restore/build, unit and integration tests, Docker image build, and publication to GitHub Container Registry (GHCR). Distinguish this automated CI pipeline from the currently manual redeployment step on Back4app; do not label the current process as fully automated CD.
+
 
 ### 7. Attachment upload â€” consistency between database and object storage
 
