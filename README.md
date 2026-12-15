@@ -800,6 +800,7 @@ The diagrams below are intended to complement the written documentation. They ar
 
 ### 1. Global architecture â€” Clean Architecture
 
+```mermaid
 flowchart TB
 subgraph Presentation
 API[BugTracker.API<br/>Controllers Â· Middleware Â· Auth]
@@ -822,7 +823,7 @@ end
     INF --> APP
     INF --> DOM
     API --> INF
-
+```
 The diagram illustrates the four main application projects,
 their responsibilities, and the dependency direction.
 Unit and integration test projects are kept separate
@@ -856,6 +857,7 @@ Make clear that MinIO and Backblaze B2 are alternative storage providers selecte
 
 ### 3. HTTP request pipeline â€” middleware
 
+```mermaid
 flowchart TD
 R[Request] --> EX[GlobalExceptionMiddleware]
 EX --> SH[SecurityHeadersMiddleware]
@@ -868,11 +870,12 @@ RL --> HC[Health Checks]
 HC --> CTRL[Controllers]
 CTRL --> S[Services]
 S --> UoW[Unit of Work / Repositories]
-
+```
 Represent the HTTP request path through the ASP.NET Core pipeline, including the configured security headers and global exception middleware, routing, rate limiting, authentication, authorization, controller execution, and the response path. Verify the exact middleware registration order in `Program.cs` before finalizing the diagram; the diagram must reflect the code rather than an assumed default order.
 
 ### 4. Business domain â€” simplified view
 
+```mermaid
 erDiagram
 User ||--o{ ProjectMember : has
 Project ||--o{ ProjectMember : has
@@ -903,11 +906,12 @@ User ||--o{ AuditLog : performs
         string Status
         int StoryPoints
     }
-
+```
 Show the main domain entities and relationships: `User`, `Project`, `ProjectMember`, `Sprint`, `Epic`, `Issue`, `Comment`, `Attachment`, `ActivityLog`, and `RefreshToken`. Keep the diagram readable by focusing on the principal relationships rather than reproducing every database column.
 
 ### 5. Authentication â€” JWT and refresh-token lifecycle
 
+```mermaid
 sequenceDiagram
 participant C as Client
 participant API as API
@@ -931,11 +935,12 @@ Unit --> Int[Integration Tests]
 Int --> Docker[Docker Build]
 Docker --> GHCR[Push image GHCR]
 GHCR --> Deploy[Deploy manuel<br/>Back4app]
-
+```
 Show the workflow from a Git push through restore/build, unit and integration tests, Docker image build, and publication to GitHub Container Registry (GHCR). Distinguish this automated CI pipeline from the currently manual redeployment step on Back4app; do not label the current process as fully automated CD.
 
 ### 7. Attachment upload â€” consistency between database and object storage
 
+```mermaid
 sequenceDiagram
 participant C as Client
 participant API as API
@@ -955,7 +960,7 @@ participant S3 as MinIO / B2
     else Upload KO
         API-->>C: Erreur stockage
     end
-
+```
 Show the upload flow across the API, application attachment service, file validation, SQL Server metadata, and S3-compatible object storage. Make the distinction between the attachment metadata stored in SQL Server and the binary object stored in MinIO locally or Backblaze B2 in production. If the diagram describes failure handling or compensation, ensure it matches the actual implementation.
 
 When the diagrams are ready, replace each placeholder comment with an image reference, for example:
@@ -1235,8 +1240,8 @@ permanently erased.
 ### Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd <YOUR_REPOSITORY_DIRECTORY>
+git clone https://github.com/jaouadlmchari-hub/BugraTracker.git
+cd BugraTracker
 ```
 
 ### Restore and build
@@ -1702,10 +1707,11 @@ Before committing screenshots, sensitive information must be hidden, including:
 
 ## Project links
 
-- **Repository:** add the public GitHub repository URL here.
-- **Container image:** [GHCR -- BugTracker
-  API](https://github.com/users/jaouadlmchari-hub/packages/container/package/bugtracker-api)
+- **Repository:** [BugTracker](https://github.com/jaouadlmchari-hub/BugraTracker)
+- **Container image:** [GHCR – BugTracker API](https://github.com/users/jaouadlmchari-hub/packages/container/package/bugtracker-api)
 - **Production API:** `https://bugratracker2-tdf3q7m1.back4.app`
+
+> **Note:** The Back4app deployment URL may change when the application is redeployed. If the URL is no longer accessible, check the latest deployment configuration on Back4app for the current API endpoint.
 
 ---
 
