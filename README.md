@@ -312,40 +312,38 @@ keys, indexes, and delete behaviors used by the persistence model.
 ## Architecture
 
 BugTracker follows **Clean Architecture** with four main application projects.
-
 ```text
 BugTracker/
-â”œâ”€â”€ BugTracker.API/
-â”‚   â”œâ”€â”€ Controllers/
-â”‚   â”œâ”€â”€ Middleware/
-â”‚   â”œâ”€â”€ Services/
-â”‚   â””â”€â”€ Program.cs
-â”‚
-â”œâ”€â”€ BugTracker.Application/
-â”‚   â”œâ”€â”€ DTOs/
-â”‚   â”œâ”€â”€ Interfaces/
-â”‚   â”œâ”€â”€ Services/
-â”‚   â””â”€â”€ Mapping/
-â”‚
-â”œâ”€â”€ BugTracker.Domain/
-â”‚   â”œâ”€â”€ Entities/
-â”‚   â”œâ”€â”€ Enums/
-â”‚   â”œâ”€â”€ Exceptions/
-â”‚   â””â”€â”€ Interfaces/
-â”‚
-â”œâ”€â”€ BugTracker.Infrastructure/
-â”‚   â”œâ”€â”€ Persistence/
-â”‚   â”œâ”€â”€ Repositories/
-â”‚   â”œâ”€â”€ Services/
-â”‚   â””â”€â”€ Extensions/
-â”‚
-â”œâ”€â”€ BugTracker.UnitTests/
-â”œâ”€â”€ BugTracker.IntegrationTests/
-â”œâ”€â”€ BugTracker.PerformanceTests/
-â””â”€â”€ .github/
-    â””â”€â”€ workflows/
+├── BugTracker.API/
+│   ├── Controllers/
+│   ├── Middleware/
+│   ├── Services/
+│   └── Program.cs
+│
+├── BugTracker.Application/
+│   ├── DTOs/
+│   ├── Interfaces/
+│   ├── Services/
+│   └── Mapping/
+│
+├── BugTracker.Domain/
+│   ├── Entities/
+│   ├── Enums/
+│   ├── Exceptions/
+│   └── Interfaces/
+│
+├── BugTracker.Infrastructure/
+│   ├── Persistence/
+│   ├── Repositories/
+│   ├── Services/
+│   └── Extensions/
+│
+├── BugTracker.UnitTests/
+├── BugTracker.IntegrationTests/
+├── BugTracker.PerformanceTests/
+└── .github/
+    └── workflows/
 ```
-
 The exact directory names may evolve, but the responsibilities are:
 
 - **Domain:** business entities, domain concepts, enums, and domain-level abstractions. It does not depend on the API or infrastructure.
@@ -370,435 +368,437 @@ The architecture keeps business rules independent from infrastructure details. T
 The following tree provides a more detailed view of the project's organization, including the main implementation files, application services, persistence components, and test suites.
 
 ```text
-ðŸ“ BugTracker
-â”œâ”€â”€ ðŸ“ .github
-â”‚   â””â”€â”€ ðŸ“ workflows
-â”‚       â””â”€â”€ ðŸ“„ ci.yml
-â”œâ”€â”€ ðŸ“ BugTracker.API
-â”‚   â”œâ”€â”€ ðŸ“ Authorization
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Handlers
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CanChangeIssueStatusHandler.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CanChangeProjectOwnerHandler.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CanDeleteAttachmentHandler.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CanDeleteCommentHandler.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CanEditCommentHandler.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CanEditIssueHandler.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CanManageProjectHandler.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CanViewProjectHandler.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ CanViewUserHandler.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“ Requirements
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ CanChangeIssueStatusRequirement.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ CanChangeProjectOwnerRequirement.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ CanDeleteAttachmentRequirement.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ CanDeleteCommentRequirement.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ CanEditCommentRequirement.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ CanEditIssueRequirement.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ CanManageProjectRequirement.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ CanViewProjectRequirement.cs
-â”‚   â”‚       â””â”€â”€ ðŸ“„ CanViewUserRequirement.cs
-â”‚   â”œâ”€â”€ ðŸ“ Controllers
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ActivityLogsController.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AttachmentsController.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuditLogsController.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuthController.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CommentsController.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ EpicsController.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssuesController.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectMembersController.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectsController.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ SprintsController.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UsersController.cs
-â”‚   â”œâ”€â”€ ðŸ“ Extensions
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuthorizationConfiguration.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ HealthChecksExtensions.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ JwtBearerConfiguration.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ OpenTelemetryExtensions.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ RateLimitingExtensions.cs
-â”‚   â”œâ”€â”€ ðŸ“ Middleware
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GlobalExceptionMiddleware.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ SecurityHeadersMiddleware.cs
-â”‚   â”œâ”€â”€ ðŸ“ Properties
-â”‚   â”‚   â””â”€â”€ ðŸ“„ launchSettings.json
-â”‚   â”œâ”€â”€ ðŸ“ Services
-â”‚   â”‚   â””â”€â”€ ðŸ“„ CurrentUserService.cs
-â”‚   â”œâ”€â”€ ðŸ“„ appsettings.Development.json
-â”‚   â”œâ”€â”€ ðŸ“„ appsettings.json
-â”‚   â”œâ”€â”€ ðŸ“„ appsettings.Testing.json
-â”‚   â”œâ”€â”€ ðŸ“„ BugTracker.API.csproj
-â”‚   â”œâ”€â”€ ðŸ“„ BugTracker.API.http
-â”‚   â”œâ”€â”€ ðŸ“„ dotnet-tools.json
-â”‚   â””â”€â”€ ðŸ“„ Program.cs
-â”œâ”€â”€ ðŸ“ BugTracker.Application
-â”‚   â”œâ”€â”€ ðŸ“ Configuration
-â”‚   â”‚   â””â”€â”€ ðŸ“„ AuthenticationSettings.cs
-â”‚   â”œâ”€â”€ ðŸ“ DTOs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ ActivityLogs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ ActivityLogDto.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Attachment
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AttachmentDto.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ CreateAttachmentDto.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Audit
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuditLogDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuditLogFilterDto.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ CreateAuditLogDto.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Auth
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuthResponseDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ LoginDto.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ RefreshTokenDto.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Comments
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CommentDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateCommentDto.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateCommentDto.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Common
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ PagedResultDto.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Epics
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangeEpicStatusDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateEpicDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ EpicDetailsDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ EpicDto.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateEpicDto.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Issues
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AssignIssueDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangeIssueStatusDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangeStoryPointsDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateIssueDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueFilterDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ MoveIssueToEpicDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ MoveIssueToSprintDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ReorderIssueItemDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ReorderIssuesDto.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateIssueDto.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ ProjectMembers
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AddProjectMemberDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangeProjectMemberRoleDto.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ ProjectMemberDto.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Projects
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangeProjectOwnerDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateProjectDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectFilterDto.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateProjectDto.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Sprints
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateSprintDto.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ SprintDto.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateSprintDto.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“ Users
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ AdminCreateUserDto.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ ChangePasswordDto.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ CreateUserDto.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ ResetPasswordDto.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ UpdateUserDto.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ UserDto.cs
-â”‚   â”‚       â””â”€â”€ ðŸ“„ UserFilterDto.cs
-â”‚   â”œâ”€â”€ ðŸ“ Exceptions
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ BusinessRuleException.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ConflictException.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ForbiddenException.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ NotFoundException.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UnauthorizedException.cs
-â”‚   â”œâ”€â”€ ðŸ“ Interfaces
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Persistence
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ITransaction.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ IUnitOfWork.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Repositories
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IActivityLogRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IAttachmentRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IAuditLogRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ICommentRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IEpicRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IIssueRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IProjectMemberRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IProjectRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IRefreshTokenRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ISprintRepository.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ IUserRepository.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“ Services
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IActivityLogService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IAttachmentService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IAuditService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IAuthService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ ICacheService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ ICommentService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ ICurrentUserService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IEpicService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IFileStorageService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IFileValidationService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IIssueService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IPasswordHasher.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IProjectMemberService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IProjectService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IRefreshTokenGenerator.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ IRefreshTokenService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ ISprintService.cs
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ ITokenService.cs
-â”‚   â”‚       â””â”€â”€ ðŸ“„ IUserService.cs
-â”‚   â”œâ”€â”€ ðŸ“ Mappings
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ActivityLogMappingExtensions.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AttachmentMappingExtensions.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuditLogMappingExtensions.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CommentMappingExtensions.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ EpicMappingExtensions.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueMappingExtensions.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectMappingExtensions.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectMemberMappingExtensions.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ SprintMappingExtensions.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UserMappingExtensions.cs
-â”‚   â”œâ”€â”€ ðŸ“ Models
-â”‚   â”‚   â””â”€â”€ ðŸ“ Auth
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ AccessTokenResult.cs
-â”‚   â”‚       â””â”€â”€ ðŸ“„ RefreshTokenResult.cs
-â”‚   â”œâ”€â”€ ðŸ“ Services
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ActivityLogService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AttachmentService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuditService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuthService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CommentService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ EpicService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectMemberService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ RefreshTokenService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ SprintService.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UserService.cs
-â”‚   â”œâ”€â”€ ðŸ“ Validators
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Comments
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateCommentValidator.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateCommentValidator.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Issues
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateIssueValidator.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateIssueValidator.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Projects
-â”‚   â”‚   â””â”€â”€ ðŸ“ Sprints
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ CreateSprintValidator.cs
-â”‚   â”‚       â””â”€â”€ ðŸ“„ UpdateSprintValidator.cs
-â”‚   â”œâ”€â”€ ðŸ“„ BugTracker.Application.csproj
-â”‚   â””â”€â”€ ðŸ“„ DependencyInjection.cs
-â”œâ”€â”€ ðŸ“ BugTracker.Domain
-â”‚   â”œâ”€â”€ ðŸ“ Common
-â”‚   â”‚   â””â”€â”€ ðŸ“„ BaseEntity.cs
-â”‚   â”œâ”€â”€ ðŸ“ Entities
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ActivityLog.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ Attachment.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuditLog.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ Comment.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ Epic.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ Issue.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ Project.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectMember.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ RefreshToken.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ Sprint.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ User.cs
-â”‚   â”œâ”€â”€ ðŸ“ Enums
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ActivityAction.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuditAction.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ EpicStatus.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueStatus.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueType.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ Priority.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectRole.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectStatus.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ SprintStatus.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ SystemRole.cs
-â”‚   â”œâ”€â”€ ðŸ“ Exceptions
-â”‚   â””â”€â”€ ðŸ“„ BugTracker.Domain.csproj
-â”œâ”€â”€ ðŸ“ BugTracker.Infrastructure
-â”‚   â”œâ”€â”€ ðŸ“ Configurations
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ JwtSettings.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ RefreshTokenSettings.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ S3Settings.cs
-â”‚   â”œâ”€â”€ ðŸ“ Extensions
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuthenticationConfiguration.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ DatabaseInitializerExtensions.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ RedisCacheExtensions.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ S3Configuration.cs
-â”‚   â”œâ”€â”€ ðŸ“ Migrations
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ 20260803200019_InitialCreate.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ 20260803200019_InitialCreate.Designer.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ 20260805202850_AddEpicStatus.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ 20260805202850_AddEpicStatus.Designer.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ 20261002180150_AddAuditLog.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ 20261002180150_AddAuditLog.Designer.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ BugTrackerDbContextModelSnapshot.cs
-â”‚   â”œâ”€â”€ ðŸ“ Persistence
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Configurations
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ActivityLogConfiguration.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AttachmentConfiguration.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuditLogConfiguration.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CommentConfiguration.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ EpicConfiguration.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueConfiguration.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectConfiguration.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectMemberConfiguration.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ RefreshTokenConfiguration.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ SprintConfiguration.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ UserConfiguration.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Repositories
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ActivityLogRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AttachmentRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuditLogRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CommentRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ EpicRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectMemberRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ RefreshTokenRepository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ Repository.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ SprintRepository.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ UserRepository.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Seed
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ DatabaseSeeder.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ BugTrackerDbContext.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ EfTransaction.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UnitOfWork.cs
-â”‚   â”œâ”€â”€ ðŸ“ Services
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ BcryptPasswordHasher.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ FileValidationService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ JwtTokenService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ RedisCacheService.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ RefreshTokenGenerator.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ S3FileStorageService.cs
-â”‚   â”œâ”€â”€ ðŸ“„ BugTracker.Infrastructure.csproj
-â”‚   â””â”€â”€ ðŸ“„ DependencyInjection.cs
-â”œâ”€â”€ ðŸ“ BugTracker.IntegrationTests
-â”‚   â”œâ”€â”€ ðŸ“ ActivityLogs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ GetByIssueTests.cs
-â”‚   â”œâ”€â”€ ðŸ“ Attachments
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ DeleteAttachmentTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ DownloadAttachmentTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByIdTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByIssueTests.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UploadAttachmentTests.cs
-â”‚   â”œâ”€â”€ ðŸ“ Auth
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuthTestBase.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ LoginTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ LogoutTestBase.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ RefreshTests.cs
-â”‚   â”œâ”€â”€ ðŸ“ Comments
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateCommentTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ DeleteCommentTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByIdTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByIssueTests.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateCommentTests.cs
-â”‚   â”œâ”€â”€ ðŸ“ Epics
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangeStatusTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateEpicTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ DeleteEpicTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetActiveByProjectTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetAllByProjectTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByIdTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByIdWithDetailsTests.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateEpicTests.cs
-â”‚   â”œâ”€â”€ ðŸ“ Issues
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AssignIssueTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangeStatusTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangeStoryPointsTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateIssueTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ DeleteIssueTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByIdTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByProjectTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ MoveToEpicTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ MoveToSprintTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ReorderIssuesTests.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateIssueTests.cs
-â”‚   â”œâ”€â”€ ðŸ“ ProjectMembers
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AddMemberTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangeRoleTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetMembersTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetMemberTests.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ RemoveMemberTests.cs
-â”‚   â”œâ”€â”€ ðŸ“ Projects
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ActivateProjectTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ArchiveProjectTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangeOwnerTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateProjectTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ DeleteProjectTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetAllTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByIdTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByKeyTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectsTestBase.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateProjectTests.cs
-â”‚   â”œâ”€â”€ ðŸ“ Sprints
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CompleteSprintTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateSprintTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ DeleteSprintTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetAllByProjectTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByIdTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ StartSprintTests.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateSprintTests.cs
-â”‚   â”œâ”€â”€ ðŸ“ Users
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ActivateUserTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AdminCreateUserTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangePasswordTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ChangeSystemRoleTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateUserTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ DeactivateUserTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetActiveUsersTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetAllUsersTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetByIdTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ GetCurrentUserTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ResetPasswordTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ UnlockUserTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ UpdateUserTests.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UsersTestBase.cs
-â”‚   â”œâ”€â”€ ðŸ“ Validators
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Comments
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateCommentValidator.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateCommentValidator.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Issues
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CreateIssueValidator.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ UpdateIssueValidator.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ Projects
-â”‚   â”‚   â””â”€â”€ ðŸ“ Sprints
-â”‚   â”‚       â”œâ”€â”€ ðŸ“„ CreateSprintValidator.cs
-â”‚   â”‚       â””â”€â”€ ðŸ“„ UpdateSprintValidator.cs
-â”‚   â”œâ”€â”€ ðŸ“„ AssemblyInfo.cs
-â”‚   â”œâ”€â”€ ðŸ“„ BugTracker.IntegrationTests.csproj
-â”‚   â”œâ”€â”€ ðŸ“„ CustomWebApplicationFactory.cs
-â”‚   â””â”€â”€ ðŸ“„ IntegrationTestBase.cs
-â”œâ”€â”€ ðŸ“ BugTracker.UnitTests
-â”‚   â”œâ”€â”€ ðŸ“ Services
-â”‚   â”‚   â”œâ”€â”€ ðŸ“ IssueServiceTests
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueServiceAssignmentTests.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueServiceCreateTests.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueServiceEpicTests.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueServiceReadTests.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueServiceReorderDeleteTests.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueServiceSprintTests.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueServiceStatusTests.cs
-â”‚   â”‚   â”‚   â”œâ”€â”€ ðŸ“„ IssueServiceTestBase.cs
-â”‚   â”‚   â”‚   â””â”€â”€ ðŸ“„ IssueServiceUpdateTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ActivityLogServiceTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AttachmentServiceTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ AuthServiceTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ CommentServiceTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ EpicServiceTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectMemberServiceTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ ProjectServiceTests.cs
-â”‚   â”‚   â”œâ”€â”€ ðŸ“„ SprintServiceTests.cs
-â”‚   â”‚   â””â”€â”€ ðŸ“„ UserServiceTests.cs
-â”‚   â””â”€â”€ ðŸ“„ BugTracker.UnitTests.csproj
-â”œâ”€â”€ ðŸ“ PerformanceTests
-â”‚   â”œâ”€â”€ ðŸ“„ baseline.md
-â”‚   â”œâ”€â”€ ðŸ“„ baseline-reads.js
-â”‚   â””â”€â”€ ðŸ“„ issues-test.js
-â”œâ”€â”€ ðŸ“„ .dockerignore
-â”œâ”€â”€ ðŸ“„ .env
-â”œâ”€â”€ ðŸ“„ .env.prod
-â”œâ”€â”€ ðŸ“„ .gitignore
-â”œâ”€â”€ ðŸ“„ BugTracker.sln
-â”œâ”€â”€ ðŸ“„ docker-compose.prod.yml
-â”œâ”€â”€ ðŸ“„ docker-compose.yml
-â”œâ”€â”€ ðŸ“„ Dockerfile
-â””â”€â”€ ðŸ“„ issues-test.js
+📁 BugTracker
+├── 📁 .github
+│   └── 📁 workflows
+│       └── 📄 ci.yml
+├── 📁 BugTracker.API
+│   ├── 📁 Authorization
+│   │   ├── 📁 Handlers
+│   │   │   ├── 📄 CanChangeIssueStatusHandler.cs
+│   │   │   ├── 📄 CanChangeProjectOwnerHandler.cs
+│   │   │   ├── 📄 CanDeleteAttachmentHandler.cs
+│   │   │   ├── 📄 CanDeleteCommentHandler.cs
+│   │   │   ├── 📄 CanEditCommentHandler.cs
+│   │   │   ├── 📄 CanEditIssueHandler.cs
+│   │   │   ├── 📄 CanManageProjectHandler.cs
+│   │   │   ├── 📄 CanViewProjectHandler.cs
+│   │   │   └── 📄 CanViewUserHandler.cs
+│   │   └── 📁 Requirements
+│   │       ├── 📄 CanChangeIssueStatusRequirement.cs
+│   │       ├── 📄 CanChangeProjectOwnerRequirement.cs
+│   │       ├── 📄 CanDeleteAttachmentRequirement.cs
+│   │       ├── 📄 CanDeleteCommentRequirement.cs
+│   │       ├── 📄 CanEditCommentRequirement.cs
+│   │       ├── 📄 CanEditIssueRequirement.cs
+│   │       ├── 📄 CanManageProjectRequirement.cs
+│   │       ├── 📄 CanViewProjectRequirement.cs
+│   │       └── 📄 CanViewUserRequirement.cs
+│   ├── 📁 Controllers
+│   │   ├── 📄 ActivityLogsController.cs
+│   │   ├── 📄 AttachmentsController.cs
+│   │   ├── 📄 AuditLogsController.cs
+│   │   ├── 📄 AuthController.cs
+│   │   ├── 📄 CommentsController.cs
+│   │   ├── 📄 EpicsController.cs
+│   │   ├── 📄 IssuesController.cs
+│   │   ├── 📄 ProjectMembersController.cs
+│   │   ├── 📄 ProjectsController.cs
+│   │   ├── 📄 SprintsController.cs
+│   │   └── 📄 UsersController.cs
+│   ├── 📁 Extensions
+│   │   ├── 📄 AuthorizationConfiguration.cs
+│   │   ├── 📄 HealthChecksExtensions.cs
+│   │   ├── 📄 JwtBearerConfiguration.cs
+│   │   ├── 📄 OpenTelemetryExtensions.cs
+│   │   └── 📄 RateLimitingExtensions.cs
+│   ├── 📁 Middleware
+│   │   ├── 📄 GlobalExceptionMiddleware.cs
+│   │   └── 📄 SecurityHeadersMiddleware.cs
+│   ├── 📁 Properties
+│   │   └── 📄 launchSettings.json
+│   ├── 📁 Services
+│   │   └── 📄 CurrentUserService.cs
+│   ├── 📄 appsettings.Development.json
+│   ├── 📄 appsettings.json
+│   ├── 📄 appsettings.Testing.json
+│   ├── 📄 BugTracker.API.csproj
+│   ├── 📄 BugTracker.API.http
+│   ├── 📄 dotnet-tools.json
+│   └── 📄 Program.cs
+├── 📁 BugTracker.Application
+│   ├── 📁 Configuration
+│   │   └── 📄 AuthenticationSettings.cs
+│   ├── 📁 DTOs
+│   │   ├── 📁 ActivityLogs
+│   │   │   └── 📄 ActivityLogDto.cs
+│   │   ├── 📁 Attachment
+│   │   │   ├── 📄 AttachmentDto.cs
+│   │   │   └── 📄 CreateAttachmentDto.cs
+│   │   ├── 📁 Audit
+│   │   │   ├── 📄 AuditLogDto.cs
+│   │   │   ├── 📄 AuditLogFilterDto.cs
+│   │   │   └── 📄 CreateAuditLogDto.cs
+│   │   ├── 📁 Auth
+│   │   │   ├── 📄 AuthResponseDto.cs
+│   │   │   ├── 📄 LoginDto.cs
+│   │   │   └── 📄 RefreshTokenDto.cs
+│   │   ├── 📁 Comments
+│   │   │   ├── 📄 CommentDto.cs
+│   │   │   ├── 📄 CreateCommentDto.cs
+│   │   │   └── 📄 UpdateCommentDto.cs
+│   │   ├── 📁 Common
+│   │   │   └── 📄 PagedResultDto.cs
+│   │   ├── 📁 Epics
+│   │   │   ├── 📄 ChangeEpicStatusDto.cs
+│   │   │   ├── 📄 CreateEpicDto.cs
+│   │   │   ├── 📄 EpicDetailsDto.cs
+│   │   │   ├── 📄 EpicDto.cs
+│   │   │   └── 📄 UpdateEpicDto.cs
+│   │   ├── 📁 Issues
+│   │   │   ├── 📄 AssignIssueDto.cs
+│   │   │   ├── 📄 ChangeIssueStatusDto.cs
+│   │   │   ├── 📄 ChangeStoryPointsDto.cs
+│   │   │   ├── 📄 CreateIssueDto.cs
+│   │   │   ├── 📄 IssueDto.cs
+│   │   │   ├── 📄 IssueFilterDto.cs
+│   │   │   ├── 📄 MoveIssueToEpicDto.cs
+│   │   │   ├── 📄 MoveIssueToSprintDto.cs
+│   │   │   ├── 📄 ReorderIssueItemDto.cs
+│   │   │   ├── 📄 ReorderIssuesDto.cs
+│   │   │   └── 📄 UpdateIssueDto.cs
+│   │   ├── 📁 ProjectMembers
+│   │   │   ├── 📄 AddProjectMemberDto.cs
+│   │   │   ├── 📄 ChangeProjectMemberRoleDto.cs
+│   │   │   └── 📄 ProjectMemberDto.cs
+│   │   ├── 📁 Projects
+│   │   │   ├── 📄 ChangeProjectOwnerDto.cs
+│   │   │   ├── 📄 CreateProjectDto.cs
+│   │   │   ├── 📄 ProjectDto.cs
+│   │   │   ├── 📄 ProjectFilterDto.cs
+│   │   │   └── 📄 UpdateProjectDto.cs
+│   │   ├── 📁 Sprints
+│   │   │   ├── 📄 CreateSprintDto.cs
+│   │   │   ├── 📄 SprintDto.cs
+│   │   │   └── 📄 UpdateSprintDto.cs
+│   │   └── 📁 Users
+│   │       ├── 📄 AdminCreateUserDto.cs
+│   │       ├── 📄 ChangePasswordDto.cs
+│   │       ├── 📄 CreateUserDto.cs
+│   │       ├── 📄 ResetPasswordDto.cs
+│   │       ├── 📄 UpdateUserDto.cs
+│   │       ├── 📄 UserDto.cs
+│   │       └── 📄 UserFilterDto.cs
+│   ├── 📁 Exceptions
+│   │   ├── 📄 BusinessRuleException.cs
+│   │   ├── 📄 ConflictException.cs
+│   │   ├── 📄 ForbiddenException.cs
+│   │   ├── 📄 NotFoundException.cs
+│   │   └── 📄 UnauthorizedException.cs
+│   ├── 📁 Interfaces
+│   │   ├── 📁 Persistence
+│   │   │   ├── 📄 ITransaction.cs
+│   │   │   └── 📄 IUnitOfWork.cs
+│   │   ├── 📁 Repositories
+│   │   │   ├── 📄 IActivityLogRepository.cs
+│   │   │   ├── 📄 IAttachmentRepository.cs
+│   │   │   ├── 📄 IAuditLogRepository.cs
+│   │   │   ├── 📄 ICommentRepository.cs
+│   │   │   ├── 📄 IEpicRepository.cs
+│   │   │   ├── 📄 IIssueRepository.cs
+│   │   │   ├── 📄 IProjectMemberRepository.cs
+│   │   │   ├── 📄 IProjectRepository.cs
+│   │   │   ├── 📄 IRefreshTokenRepository.cs
+│   │   │   ├── 📄 IRepository.cs
+│   │   │   ├── 📄 ISprintRepository.cs
+│   │   │   └── 📄 IUserRepository.cs
+│   │   └── 📁 Services
+│   │       ├── 📄 IActivityLogService.cs
+│   │       ├── 📄 IAttachmentService.cs
+│   │       ├── 📄 IAuditService.cs
+│   │       ├── 📄 IAuthService.cs
+│   │       ├── 📄 ICacheService.cs
+│   │       ├── 📄 ICommentService.cs
+│   │       ├── 📄 ICurrentUserService.cs
+│   │       ├── 📄 IEpicService.cs
+│   │       ├── 📄 IFileStorageService.cs
+│   │       ├── 📄 IFileValidationService.cs
+│   │       ├── 📄 IIssueService.cs
+│   │       ├── 📄 IPasswordHasher.cs
+│   │       ├── 📄 IProjectMemberService.cs
+│   │       ├── 📄 IProjectService.cs
+│   │       ├── 📄 IRefreshTokenGenerator.cs
+│   │       ├── 📄 IRefreshTokenService.cs
+│   │       ├── 📄 ISprintService.cs
+│   │       ├── 📄 ITokenService.cs
+│   │       └── 📄 IUserService.cs
+│   ├── 📁 Mappings
+│   │   ├── 📄 ActivityLogMappingExtensions.cs
+│   │   ├── 📄 AttachmentMappingExtensions.cs
+│   │   ├── 📄 AuditLogMappingExtensions.cs
+│   │   ├── 📄 CommentMappingExtensions.cs
+│   │   ├── 📄 EpicMappingExtensions.cs
+│   │   ├── 📄 IssueMappingExtensions.cs
+│   │   ├── 📄 ProjectMappingExtensions.cs
+│   │   ├── 📄 ProjectMemberMappingExtensions.cs
+│   │   ├── 📄 SprintMappingExtensions.cs
+│   │   └── 📄 UserMappingExtensions.cs
+│   ├── 📁 Models
+│   │   └── 📁 Auth
+│   │       ├── 📄 AccessTokenResult.cs
+│   │       └── 📄 RefreshTokenResult.cs
+│   ├── 📁 Services
+│   │   ├── 📄 ActivityLogService.cs
+│   │   ├── 📄 AttachmentService.cs
+│   │   ├── 📄 AuditService.cs
+│   │   ├── 📄 AuthService.cs
+│   │   ├── 📄 CommentService.cs
+│   │   ├── 📄 EpicService.cs
+│   │   ├── 📄 IssueService.cs
+│   │   ├── 📄 ProjectMemberService.cs
+│   │   ├── 📄 ProjectService.cs
+│   │   ├── 📄 RefreshTokenService.cs
+│   │   ├── 📄 SprintService.cs
+│   │   └── 📄 UserService.cs
+│   ├── 📁 Validators
+│   │   ├── 📁 Comments
+│   │   │   ├── 📄 CreateCommentValidator.cs
+│   │   │   └── 📄 UpdateCommentValidator.cs
+│   │   ├── 📁 Issues
+│   │   │   ├── 📄 CreateIssueValidator.cs
+│   │   │   └── 📄 UpdateIssueValidator.cs
+│   │   ├── 📁 Projects
+│   │   └── 📁 Sprints
+│   │       ├── 📄 CreateSprintValidator.cs
+│   │       └── 📄 UpdateSprintValidator.cs
+│   ├── 📄 BugTracker.Application.csproj
+│   └── 📄 DependencyInjection.cs
+├── 📁 BugTracker.Domain
+│   ├── 📁 Common
+│   │   └── 📄 BaseEntity.cs
+│   ├── 📁 Entities
+│   │   ├── 📄 ActivityLog.cs
+│   │   ├── 📄 Attachment.cs
+│   │   ├── 📄 AuditLog.cs
+│   │   ├── 📄 Comment.cs
+│   │   ├── 📄 Epic.cs
+│   │   ├── 📄 Issue.cs
+│   │   ├── 📄 Project.cs
+│   │   ├── 📄 ProjectMember.cs
+│   │   ├── 📄 RefreshToken.cs
+│   │   ├── 📄 Sprint.cs
+│   │   └── 📄 User.cs
+│   ├── 📁 Enums
+│   │   ├── 📄 ActivityAction.cs
+│   │   ├── 📄 AuditAction.cs
+│   │   ├── 📄 EpicStatus.cs
+│   │   ├── 📄 IssueStatus.cs
+│   │   ├── 📄 IssueType.cs
+│   │   ├── 📄 Priority.cs
+│   │   ├── 📄 ProjectRole.cs
+│   │   ├── 📄 ProjectStatus.cs
+│   │   ├── 📄 SprintStatus.cs
+│   │   └── 📄 SystemRole.cs
+│   ├── 📁 Exceptions
+│   └── 📄 BugTracker.Domain.csproj
+├── 📁 BugTracker.Infrastructure
+│   ├── 📁 Configurations
+│   │   ├── 📄 JwtSettings.cs
+│   │   ├── 📄 RefreshTokenSettings.cs
+│   │   └── 📄 S3Settings.cs
+│   ├── 📁 Extensions
+│   │   ├── 📄 AuthenticationConfiguration.cs
+│   │   ├── 📄 DatabaseInitializerExtensions.cs
+│   │   ├── 📄 RedisCacheExtensions.cs
+│   │   └── 📄 S3Configuration.cs
+│   ├── 📁 Migrations
+│   │   ├── 📄 20260803200019_InitialCreate.cs
+│   │   ├── 📄 20260803200019_InitialCreate.Designer.cs
+│   │   ├── 📄 20260805202850_AddEpicStatus.cs
+│   │   ├── 📄 20260805202850_AddEpicStatus.Designer.cs
+│   │   ├── 📄 20261002180150_AddAuditLog.cs
+│   │   ├── 📄 20261002180150_AddAuditLog.Designer.cs
+│   │   └── 📄 BugTrackerDbContextModelSnapshot.cs
+│   ├── 📁 Persistence
+│   │   ├── 📁 Configurations
+│   │   │   ├── 📄 ActivityLogConfiguration.cs
+│   │   │   ├── 📄 AttachmentConfiguration.cs
+│   │   │   ├── 📄 AuditLogConfiguration.cs
+│   │   │   ├── 📄 CommentConfiguration.cs
+│   │   │   ├── 📄 EpicConfiguration.cs
+│   │   │   ├── 📄 IssueConfiguration.cs
+│   │   │   ├── 📄 ProjectConfiguration.cs
+│   │   │   ├── 📄 ProjectMemberConfiguration.cs
+│   │   │   ├── 📄 RefreshTokenConfiguration.cs
+│   │   │   ├── 📄 SprintConfiguration.cs
+│   │   │   └── 📄 UserConfiguration.cs
+│   │   ├── 📁 Repositories
+│   │   │   ├── 📄 ActivityLogRepository.cs
+│   │   │   ├── 📄 AttachmentRepository.cs
+│   │   │   ├── 📄 AuditLogRepository.cs
+│   │   │   ├── 📄 CommentRepository.cs
+│   │   │   ├── 📄 EpicRepository.cs
+│   │   │   ├── 📄 IssueRepository.cs
+│   │   │   ├── 📄 ProjectMemberRepository.cs
+│   │   │   ├── 📄 ProjectRepository.cs
+│   │   │   ├── 📄 RefreshTokenRepository.cs
+│   │   │   ├── 📄 Repository.cs
+│   │   │   ├── 📄 SprintRepository.cs
+│   │   │   └── 📄 UserRepository.cs
+│   │   ├── 📁 Seed
+│   │   │   └── 📄 DatabaseSeeder.cs
+│   │   ├── 📄 BugTrackerDbContext.cs
+│   │   ├── 📄 EfTransaction.cs
+│   │   └── 📄 UnitOfWork.cs
+│   ├── 📁 Services
+│   │   ├── 📄 BcryptPasswordHasher.cs
+│   │   ├── 📄 FileValidationService.cs
+│   │   ├── 📄 JwtTokenService.cs
+│   │   ├── 📄 RedisCacheService.cs
+│   │   ├── 📄 RefreshTokenGenerator.cs
+│   │   └── 📄 S3FileStorageService.cs
+│   ├── 📄 BugTracker.Infrastructure.csproj
+│   └── 📄 DependencyInjection.cs
+├── 📁 BugTracker.IntegrationTests
+│   ├── 📁 ActivityLogs
+│   │   └── 📄 GetByIssueTests.cs
+│   ├── 📁 Attachments
+│   │   ├── 📄 DeleteAttachmentTests.cs
+│   │   ├── 📄 DownloadAttachmentTests.cs
+│   │   ├── 📄 GetByIdTests.cs
+│   │   ├── 📄 GetByIssueTests.cs
+│   │   └── 📄 UploadAttachmentTests.cs
+│   ├── 📁 Auth
+│   │   ├── 📄 AuthTestBase.cs
+│   │   ├── 📄 LoginTests.cs
+│   │   ├── 📄 LogoutTestBase.cs
+│   │   └── 📄 RefreshTests.cs
+│   ├── 📁 Comments
+│   │   ├── 📄 CreateCommentTests.cs
+│   │   ├── 📄 DeleteCommentTests.cs
+│   │   ├── 📄 GetByIdTests.cs
+│   │   ├── 📄 GetByIssueTests.cs
+│   │   └── 📄 UpdateCommentTests.cs
+│   ├── 📁 Epics
+│   │   ├── 📄 ChangeStatusTests.cs
+│   │   ├── 📄 CreateEpicTests.cs
+│   │   ├── 📄 DeleteEpicTests.cs
+│   │   ├── 📄 GetActiveByProjectTests.cs
+│   │   ├── 📄 GetAllByProjectTests.cs
+│   │   ├── 📄 GetByIdTests.cs
+│   │   ├── 📄 GetByIdWithDetailsTests.cs
+│   │   └── 📄 UpdateEpicTests.cs
+│   ├── 📁 Issues
+│   │   ├── 📄 AssignIssueTests.cs
+│   │   ├── 📄 ChangeStatusTests.cs
+│   │   ├── 📄 ChangeStoryPointsTests.cs
+│   │   ├── 📄 CreateIssueTests.cs
+│   │   ├── 📄 DeleteIssueTests.cs
+│   │   ├── 📄 GetByIdTests.cs
+│   │   ├── 📄 GetByProjectTests.cs
+│   │   ├── 📄 MoveToEpicTests.cs
+│   │   ├── 📄 MoveToSprintTests.cs
+│   │   ├── 📄 ReorderIssuesTests.cs
+│   │   └── 📄 UpdateIssueTests.cs
+│   ├── 📁 ProjectMembers
+│   │   ├── 📄 AddMemberTests.cs
+│   │   ├── 📄 ChangeRoleTests.cs
+│   │   ├── 📄 GetMembersTests.cs
+│   │   ├── 📄 GetMemberTests.cs
+│   │   └── 📄 RemoveMemberTests.cs
+│   ├── 📁 Projects
+│   │   ├── 📄 ActivateProjectTests.cs
+│   │   ├── 📄 ArchiveProjectTests.cs
+│   │   ├── 📄 ChangeOwnerTests.cs
+│   │   ├── 📄 CreateProjectTests.cs
+│   │   ├── 📄 DeleteProjectTests.cs
+│   │   ├── 📄 GetAllTests.cs
+│   │   ├── 📄 GetByIdTests.cs
+│   │   ├── 📄 GetByKeyTests.cs
+│   │   ├── 📄 ProjectsTestBase.cs
+│   │   └── 📄 UpdateProjectTests.cs
+│   ├── 📁 Sprints
+│   │   ├── 📄 CompleteSprintTests.cs
+│   │   ├── 📄 CreateSprintTests.cs
+│   │   ├── 📄 DeleteSprintTests.cs
+│   │   ├── 📄 GetAllByProjectTests.cs
+│   │   ├── 📄 GetByIdTests.cs
+│   │   ├── 📄 StartSprintTests.cs
+│   │   └── 📄 UpdateSprintTests.cs
+│   ├── 📁 Users
+│   │   ├── 📄 ActivateUserTests.cs
+│   │   ├── 📄 AdminCreateUserTests.cs
+│   │   ├── 📄 ChangePasswordTests.cs
+│   │   ├── 📄 ChangeSystemRoleTests.cs
+│   │   ├── 📄 CreateUserTests.cs
+│   │   ├── 📄 DeactivateUserTests.cs
+│   │   ├── 📄 GetActiveUsersTests.cs
+│   │   ├── 📄 GetAllUsersTests.cs
+│   │   ├── 📄 GetByIdTests.cs
+│   │   ├── 📄 GetCurrentUserTests.cs
+│   │   ├── 📄 ResetPasswordTests.cs
+│   │   ├── 📄 UnlockUserTests.cs
+│   │   ├── 📄 UpdateUserTests.cs
+│   │   └── 📄 UsersTestBase.cs
+│   ├── 📁 Validators
+│   │   ├── 📁 Comments
+│   │   │   ├── 📄 CreateCommentValidator.cs
+│   │   │   └── 📄 UpdateCommentValidator.cs
+│   │   ├── 📁 Issues
+│   │   │   ├── 📄 CreateIssueValidator.cs
+│   │   │   └── 📄 UpdateIssueValidator.cs
+│   │   ├── 📁 Projects
+│   │   └── 📁 Sprints
+│   │       ├── 📄 CreateSprintValidator.cs
+│   │       └── 📄 UpdateSprintValidator.cs
+│   ├── 📄 AssemblyInfo.cs
+│   ├── 📄 BugTracker.IntegrationTests.csproj
+│   ├── 📄 CustomWebApplicationFactory.cs
+│   └── 📄 IntegrationTestBase.cs
+├── 📁 BugTracker.UnitTests
+│   ├── 📁 Services
+│   │   ├── 📁 IssueServiceTests
+│   │   │   ├── 📄 IssueServiceAssignmentTests.cs
+│   │   │   ├── 📄 IssueServiceCreateTests.cs
+│   │   │   ├── 📄 IssueServiceEpicTests.cs
+│   │   │   ├── 📄 IssueServiceReadTests.cs
+│   │   │   ├── 📄 IssueServiceReorderDeleteTests.cs
+│   │   │   ├── 📄 IssueServiceSprintTests.cs
+│   │   │   ├── 📄 IssueServiceStatusTests.cs
+│   │   │   ├── 📄 IssueServiceTestBase.cs
+│   │   │   └── 📄 IssueServiceUpdateTests.cs
+│   │   ├── 📄 ActivityLogServiceTests.cs
+│   │   ├── 📄 AttachmentServiceTests.cs
+│   │   ├── 📄 AuthServiceTests.cs
+│   │   ├── 📄 CommentServiceTests.cs
+│   │   ├── 📄 EpicServiceTests.cs
+│   │   ├── 📄 ProjectMemberServiceTests.cs
+│   │   ├── 📄 ProjectServiceTests.cs
+│   │   ├── 📄 SprintServiceTests.cs
+│   │   └── 📄 UserServiceTests.cs
+│   └── 📄 BugTracker.UnitTests.csproj
+├── 📁 PerformanceTests
+│   ├── 📄 baseline.md
+│   ├── 📄 baseline-reads.js
+│   └── 📄 issues-test.js
+├── 📄 .dockerignore
+├── 📄 .env
+├── 📄 .env.prod
+├── 📄 .gitignore
+├── 📄 BugTracker.sln
+├── 📄 docker-compose.prod.yml
+├── 📄 docker-compose.yml
+├── 📄 Dockerfile
+├── 📄 issues-test.js
+└── 📄 project-tree.txt
+
 ```
 
 ## Architecture and technical diagrams
 
 The diagrams below are intended to complement the written documentation. They are reserved for the visual documentation of the implemented system. Add the exported images under `docs/diagrams/` and keep the filenames below so that the references remain stable.
 
-### 1. Global architecture â€” Clean Architecture
+### Global architecture — Clean Architecture
 
 ```mermaid
 flowchart TB
@@ -829,7 +829,7 @@ their responsibilities, and the dependency direction.
 Unit and integration test projects are kept separate
 from the runtime application layers.
 
-### 2. System context â€” local environment vs. production
+### System context — local environment vs. production
 
 ```mermaid
 flowchart LR
@@ -855,7 +855,7 @@ Show the API and its external dependencies in both environments:
 
 Make clear that MinIO and Backblaze B2 are alternative storage providers selected through environment-specific configuration.
 
-### 3. HTTP request pipeline â€” middleware
+### HTTP request pipeline — middleware
 
 ```mermaid
 flowchart TD
@@ -873,7 +873,7 @@ S --> UoW[Unit of Work / Repositories]
 ```
 Represent the HTTP request path through the ASP.NET Core pipeline, including the configured security headers and global exception middleware, routing, rate limiting, authentication, authorization, controller execution, and the response path. Verify the exact middleware registration order in `Program.cs` before finalizing the diagram; the diagram must reflect the code rather than an assumed default order.
 
-### 4. Business domain â€” simplified view
+### Business domain — simplified view
 
 ```mermaid
 erDiagram
@@ -909,7 +909,7 @@ User ||--o{ AuditLog : performs
 ```
 Show the main domain entities and relationships: `User`, `Project`, `ProjectMember`, `Sprint`, `Epic`, `Issue`, `Comment`, `Attachment`, `ActivityLog`, and `RefreshToken`. Keep the diagram readable by focusing on the principal relationships rather than reproducing every database column.
 
-### 5. Authentication â€” JWT and refresh-token lifecycle
+### Authentication — JWT and refresh-token lifecycle
 
 ```mermaid
 sequenceDiagram
@@ -926,7 +926,7 @@ participant DB as SQL Server
 ```
 Show login, credential verification, access-token issuance, the client's Bearer-token request, JWT validation for protected endpoints, and the refresh-token flow. Include logout/revocation only according to the behavior implemented by the API.
 
-### 6. CI pipeline â€” GitHub Actions
+### CI pipeline — GitHub Actions
 ```mermaid
 flowchart LR
 Push[Push / PR] --> Build[Build]
@@ -939,7 +939,7 @@ GHCR --> Deploy[Deploy manuel<br/>Back4app]
 Show the workflow from a Git push through restore/build, unit and integration tests, Docker image build, and publication to GitHub Container Registry (GHCR). Distinguish this automated CI pipeline from the currently manual redeployment step on Back4app; do not label the current process as fully automated CD.
 
 
-### 7. Attachment upload â€” consistency between database and object storage
+### Attachment upload — consistency between database and object storage
 
 ```mermaid
 sequenceDiagram
