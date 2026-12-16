@@ -94,18 +94,18 @@ A user's system role and project role are distinct. Project membership is evalua
 
 ### Functional areas
 
-| Area | Main responsibilities |
-|---|---|
+| Area                     | Main responsibilities                                             |
+| ------------------------ | ----------------------------------------------------------------- |
 | Authentication and users | Register, log in, and manage authenticated identities and tokens. |
-| Projects | Create, consult, update, and manage projects. |
-| Project members | Add members and manage their project-level roles. |
-| Sprints | Organize work into iterations and manage sprint state. |
-| Epics | Group related work at a higher level. |
-| Issues | Create, assign, prioritize, update, and track work items. |
-| Comments | Support discussion on issues. |
-| Attachments | Upload, download, and delete issue files. |
-| Activity logs | Maintain a history of relevant issue actions. |
-| Audit logs | Record relevant application-level audit events. |
+| Projects                 | Create, consult, update, and manage projects.                     |
+| Project members          | Add members and manage their project-level roles.                 |
+| Sprints                  | Organize work into iterations and manage sprint state.            |
+| Epics                    | Group related work at a higher level.                             |
+| Issues                   | Create, assign, prioritize, update, and track work items.         |
+| Comments                 | Support discussion on issues.                                     |
+| Attachments              | Upload, download, and delete issue files.                         |
+| Activity logs            | Maintain a history of relevant issue actions.                     |
+| Audit logs               | Record relevant application-level audit events.                   |
 
 ### Business rules
 
@@ -184,19 +184,19 @@ The API uses a generated storage key rather than relying on the original filenam
 
 The main domain entities include:
 
-| Entity | Responsibility |
-|---|---|
-| `User` | User identity and system-level role. |
-| `RefreshToken` | Refresh-token lifecycle and revocation data. |
-| `Project` | Project information and ownership. |
+| Entity          | Responsibility                                                         |
+| --------------- | ---------------------------------------------------------------------- |
+| `User`          | User identity and system-level role.                                   |
+| `RefreshToken`  | Refresh-token lifecycle and revocation data.                           |
+| `Project`       | Project information and ownership.                                     |
 | `ProjectMember` | Relationship between a user and a project, including the project role. |
-| `Sprint` | A project iteration. |
-| `Epic` | A higher-level grouping of related work. |
-| `Issue` | A bug, feature, task, or other work item. |
-| `Comment` | Discussion associated with an issue. |
-| `Attachment` | File metadata associated with an issue. |
-| `ActivityLog` | Record of relevant actions and changes. |
-| `AuditLog` | Record of application-level audit events. |
+| `Sprint`        | A project iteration.                                                   |
+| `Epic`          | A higher-level grouping of related work.                               |
+| `Issue`         | A bug, feature, task, or other work item.                              |
+| `Comment`       | Discussion associated with an issue.                                   |
+| `Attachment`    | File metadata associated with an issue.                                |
+| `ActivityLog`   | Record of relevant actions and changes.                                |
+| `AuditLog`      | Record of application-level audit events.                              |
 
 ### Main relationships
 
@@ -574,28 +574,28 @@ Rate limiting is an additional protection layer. It does not replace authenticat
 
 ## Technology stack
 
-| Category | Technology | Purpose |
-|---|---|---|
-| Language | C# | Main development language |
-| Framework | ASP.NET Core 8 | REST API |
-| ORM | Entity Framework Core 8 | Data access and persistence |
-| Database | SQL Server | Relational data store |
-| Authentication | JWT Bearer | API authentication |
-| Authorization | ASP.NET Core policies and handlers | Role-, membership-, and resource-based access |
-| Validation | Application validators | Validate incoming DTOs before use-case execution |
-| Rate limiting | ASP.NET Core | Control request rates through configured policies |
-| Mapping | ManualMapper | DTO/entity transformations |
-| Cache | Redis | Distributed cache |
-| Local object storage | MinIO | S3-compatible local file storage |
-| Production object storage | Backblaze B2 | S3-compatible file storage |
-| Containers | Docker, Docker Compose | Local environment and API image |
-| CI | GitHub Actions | Build and test automation |
-| Container registry | GitHub Container Registry | Docker image publishing |
-| Hosting | Back4app | Production API hosting |
-| Database hosting | Azure SQL Database | Production relational database |
-| Performance testing | Grafana k6 | Load and response-time testing |
-| API exploration | Postman, Swagger/OpenAPI | API testing and development documentation |
-| Logging and diagnostics | Serilog, ASP.NET Core health checks | Application logs and service health |
+| Category                  | Technology                          | Purpose                                           |
+| ------------------------- | ----------------------------------- | ------------------------------------------------- |
+| Language                  | C#                                  | Main development language                         |
+| Framework                 | ASP.NET Core 8                      | REST API                                          |
+| ORM                       | Entity Framework Core 8             | Data access and persistence                       |
+| Database                  | SQL Server                          | Relational data store                             |
+| Authentication            | JWT Bearer                          | API authentication                                |
+| Authorization             | ASP.NET Core policies and handlers  | Role-, membership-, and resource-based access     |
+| Validation                | Application validators              | Validate incoming DTOs before use-case execution  |
+| Rate limiting             | ASP.NET Core                        | Control request rates through configured policies |
+| Mapping                   | ManualMapper                        | DTO/entity transformations                        |
+| Cache                     | Redis                               | Distributed cache                                 |
+| Local object storage      | MinIO                               | S3-compatible local file storage                  |
+| Production object storage | Backblaze B2                        | S3-compatible file storage                        |
+| Containers                | Docker, Docker Compose              | Local environment and API image                   |
+| CI                        | GitHub Actions                      | Build and test automation                         |
+| Container registry        | GitHub Container Registry           | Docker image publishing                           |
+| Hosting                   | Back4app                            | Production API hosting                            |
+| Database hosting          | Azure SQL Database                  | Production relational database                    |
+| Performance testing       | Grafana k6                          | Load and response-time testing                    |
+| API exploration           | Postman, Swagger/OpenAPI            | API testing and development documentation         |
+| Logging and diagnostics   | Serilog, ASP.NET Core health checks | Application logs and service health               |
 
 ---
 
@@ -613,12 +613,12 @@ A local Compose environment is used to bring up the required containers and conn
 
 The deployed API uses managed and external services:
 
-| Component | Production service |
-|---|---|
-| API hosting | Back4app |
+| Component           | Production service |
+| ------------------- | ------------------ |
+| API hosting         | Back4app           |
 | Relational database | Azure SQL Database |
-| Cache | Redis |
-| Object storage | Backblaze B2 |
+| Cache               | Redis              |
+| Object storage      | Backblaze B2       |
 
 ### Switching between MinIO and Backblaze B2
 
@@ -698,18 +698,18 @@ The application is configured per environment. Production credentials and connec
 
 The deployment uses environment variables for the database, JWT, Redis, and S3-compatible storage settings. The relevant setting names include:
 
-| Setting | Purpose |
-|---|---|
-| `ASPNETCORE_ENVIRONMENT` | ASP.NET Core environment |
-| `DB_CONNECTION` | SQL Server/Azure SQL connection |
-| `JWT_SECRET` | JWT signing secret |
-| `REDIS_CONNECTION` | Redis connection |
-| `S3_SERVICEURL` | S3-compatible service endpoint |
-| `S3_PUBLICSERVICEURL` | Public/base URL used for generated storage links |
-| `S3_ACCESSKEY` | Storage access key |
-| `S3_SECRETKEY` | Storage secret key |
-| `S3_BUCKETNAME` | Object-storage bucket |
-| `S3_REGION` | S3-compatible region |
+| Setting                  | Purpose                                          |
+| ------------------------ | ------------------------------------------------ |
+| `ASPNETCORE_ENVIRONMENT` | ASP.NET Core environment                         |
+| `DB_CONNECTION`          | SQL Server/Azure SQL connection                  |
+| `JWT_SECRET`             | JWT signing secret                               |
+| `REDIS_CONNECTION`       | Redis connection                                 |
+| `S3_SERVICEURL`          | S3-compatible service endpoint                   |
+| `S3_PUBLICSERVICEURL`    | Public/base URL used for generated storage links |
+| `S3_ACCESSKEY`           | Storage access key                               |
+| `S3_SECRETKEY`           | Storage secret key                               |
+| `S3_BUCKETNAME`          | Object-storage bucket                            |
+| `S3_REGION`              | S3-compatible region                             |
 
 The exact required values depend on the environment. For local development, use local SQL Server, Redis, and MinIO settings. For production, use the Azure SQL, Redis, and Backblaze B2 values configured in the hosting environment.
 
@@ -877,12 +877,12 @@ Grafana k6 was used to establish a local performance baseline with 1, 10, and 50
 
 The 50-VU baseline produced the following notable result:
 
-| Measurement | Result |
-|---|---:|
-| Virtual users | 50 |
-| HTTP request failures | 0% |
-| p95 response time | 5.93 s |
-| Initial p95 target | Below 3 s |
+| Measurement           |    Result |
+| --------------------- | --------: |
+| Virtual users         |        50 |
+| HTTP request failures |        0% |
+| p95 response time     |    5.93 s |
+| Initial p95 target    | Below 3 s |
 
 All HTTP checks passed in that run, but the p95 response-time target was not met at 50 virtual users. This result is a **local test baseline**, not a production benchmark. It identifies an area for further profiling and optimization rather than proving a production capacity limit.
 
@@ -892,11 +892,11 @@ All HTTP checks passed in that run, but the p95 response-time target was not met
 
 The API exposes health-check endpoints used to inspect application and dependency status:
 
-| Endpoint | Purpose |
-|---|---|
-| `/health/live` | Liveness check |
+| Endpoint        | Purpose                                                                         |
+| --------------- | ------------------------------------------------------------------------------- |
+| `/health/live`  | Liveness check                                                                  |
 | `/health/ready` | Readiness check, including configured dependencies such as SQL Server and Redis |
-| `/health` | General health endpoint |
+| `/health`       | General health endpoint                                                         |
 
 These endpoints help distinguish an application process that is running from one whose required dependencies are ready.
 
@@ -1027,8 +1027,7 @@ Before publishing, ensure that screenshots do not expose sensitive information s
 - **Repository:** [BugTracker](https://github.com/jaouadlmchari-hub/BugraTracker)
 - **Container image:** [GHCR – BugTracker API](https://github.com/users/jaouadlmchari-hub/packages/container/package/bugtracker-api)
 - **Production API:** `https://bugratracker2-tdf3q7m1.back4.app`
-
-> **Note:** The Back4app deployment URL may change when the application is redeployed. If the URL is no longer accessible, check the latest deployment configuration on Back4app for the current API endpoint.
+  > **Note:** The Back4app deployment URL may change when the application is redeployed. If the URL is no longer accessible, check the latest deployment configuration on Back4app for the current API endpoint.
 
 ---
 
